@@ -28,7 +28,7 @@ describe('OrderController (e2e)', () => {
           },
         ],
       });
-    order = response.body;
+    order = response.body as Order;
   });
 
   it('/orders (POST)', () => {
@@ -45,10 +45,25 @@ describe('OrderController (e2e)', () => {
         ],
       })
       .expect(201)
-      .expect((res) => {
+      .expect((res: { body: Order }) => {
         expect(res.body.id).toBeDefined();
         expect(res.body.status).toBe('PENDING');
         expect(res.body.items).toHaveLength(1);
+      });
+  });
+
+  it('/orders/stock (PATCH)', () => {
+    return request(app.getHttpServer())
+      .patch('/orders/stock')
+      .send({
+        productId: 'product-1',
+        stock: 20,
+      })
+      .expect(200)
+      .expect((res: { body: Order[] }) => {
+        expect(res.body[0].id).toBeDefined();
+        expect(res.body[0].status).toBe('PENDING');
+        expect(res.body[0].items).toHaveLength(1);
       });
   });
 
@@ -56,7 +71,7 @@ describe('OrderController (e2e)', () => {
     return request(app.getHttpServer())
       .get(`/orders/${order.id}`)
       .expect(200)
-      .expect((res) => {
+      .expect((res: { body: Order }) => {
         expect(res.body.id).toBeDefined();
         expect(res.body.status).toBe('PENDING');
         expect(res.body.items).toHaveLength(1);
@@ -67,7 +82,7 @@ describe('OrderController (e2e)', () => {
     return request(app.getHttpServer())
       .patch(`/orders/${order.id}/cancel`)
       .expect(200)
-      .expect((res) => {
+      .expect((res: { body: Order }) => {
         expect(res.body.id).toBeDefined();
         expect(res.body.status).toBe('CANCELED');
         expect(res.body.items).toHaveLength(1);
@@ -78,10 +93,14 @@ describe('OrderController (e2e)', () => {
     return request(app.getHttpServer())
       .patch(`/orders/${order.id}/invoice`)
       .expect(200)
-      .expect((res) => {
-        expect(res.body.orderId).toBeDefined();
-        expect(res.body.total).toBeDefined();
-        expect(res.body.freeShipping).toBe(false);
-      });
+      .expect(
+        (res: {
+          body: { orderId: string; total: number; freeShipping: boolean };
+        }) => {
+          expect(res.body.orderId).toBeDefined();
+          expect(res.body.total).toBeDefined();
+          expect(res.body.freeShipping).toBe(false);
+        },
+      );
   });
 });

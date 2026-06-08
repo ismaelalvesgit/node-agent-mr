@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { OrdersService } from './orders.service';
-import { CreateOrderDto, OrderDto } from './dto/order.dto';
+import { CreateOrderDto, OrderDto, UpdateStockDto } from './dto/order.dto';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @Controller('orders')
@@ -19,6 +19,15 @@ export class OrdersController {
     body: CreateOrderDto,
   ) {
     return this.ordersService.create(body.items);
+  }
+
+  @Patch('stock')
+  @ApiOperation({ summary: 'Update stock' })
+  updateStock(
+    @Body()
+    body: UpdateStockDto,
+  ) {
+    return this.ordersService.updateStock(body.productId, body.stock);
   }
 
   @Get(':id')
