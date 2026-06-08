@@ -14,7 +14,7 @@ const bootstrap = async () => {
     .enableVersioning({
       type: VersioningType.URI,
     });
-    
+
   const config = new DocumentBuilder()
     .setTitle('Orders API')
     .setDescription('this is a simple order management API')

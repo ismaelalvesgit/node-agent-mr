@@ -1,10 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { OrdersController } from './orders.controller';
 import { OrdersService } from './orders.service';
-import { OrderStatus } from './entities/order.entity';
+import { Order, OrderStatus } from './entities/order.entity';
 
 describe('OrdersController', () => {
   let ordersController: OrdersController;
+  let order: Order;
 
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
@@ -13,6 +14,16 @@ describe('OrdersController', () => {
     }).compile();
 
     ordersController = app.get<OrdersController>(OrdersController);
+    order = ordersController.create({
+      items: [
+        {
+          price: 10,
+          quantity: 1,
+          productId: '1',
+          stock: 10,
+        },
+      ],
+    });
   });
 
   it('should create order', () => {
@@ -31,58 +42,30 @@ describe('OrdersController', () => {
   });
 
   it('should find order by ID', () => {
-    const order = ordersController.create({
-      items: [
-        {
-          price: 10,
-          quantity: 1,
-          productId: '1',
-          stock: 10,
-        },
-      ],
-    });
+    const item = order.items[0];
+    const productId = item.productId;
+    const stock = item.stock;
+    expect(
+      ordersController.updateStock({
+        productId,
+        stock: stock + 10,
+      })[0].items[0].stock,
+    ).toBe(stock + 10);
+  });
+
+  it('should find order by ID', () => {
     expect(ordersController.findOne(order.id)).toBe(order);
   });
 
   it('should cancel order', () => {
-    const order = ordersController.create({
-      items: [
-        {
-          price: 10,
-          quantity: 1,
-          productId: '1',
-          stock: 10,
-        },
-      ],
-    });
     expect(ordersController.cancel(order.id).status).toBe(OrderStatus.CANCELED);
   });
 
   it('should generate invoice for order', () => {
-    const order = ordersController.create({
-      items: [
-        {
-          price: 10,
-          quantity: 1,
-          productId: '1',
-          stock: 10,
-        },
-      ],
-    });
     expect(ordersController.invoice(order.id).freeShipping).toBe(false);
   });
 
   it('should error when generating invoice for Canceled order', () => {
-    const order = ordersController.create({
-      items: [
-        {
-          price: 10,
-          quantity: 1,
-          productId: '1',
-          stock: 10,
-        },
-      ],
-    });
     ordersController.cancel(order.id);
     expect(() => ordersController.invoice(order.id)).toThrow(
       'Canceled order cannot be invoiced',
@@ -90,16 +73,6 @@ describe('OrdersController', () => {
   });
 
   it('should error when generating invoice for already invoiced order', () => {
-    const order = ordersController.create({
-      items: [
-        {
-          price: 10,
-          quantity: 1,
-          productId: '1',
-          stock: 10,
-        },
-      ],
-    });
     ordersController.invoice(order.id);
     expect(() => ordersController.invoice(order.id)).toThrow(
       'Order already invoiced',
@@ -107,26 +80,26 @@ describe('OrdersController', () => {
   });
 
   it('should error when generating invoice for not itens in order', () => {
-    const order = ordersController.create({
+    const empty = ordersController.create({
       items: [],
     });
-    expect(() => ordersController.invoice(order.id)).toThrow(
+    expect(() => ordersController.invoice(empty.id)).toThrow(
       'Order must contain items',
     );
   });
 
   it('should error when generating invoice for insufficient stock order', () => {
-    const order = ordersController.create({
+    const insufficient = ordersController.create({
       items: [
         {
           price: 10,
-          quantity: 12,
+          quantity: 10,
           productId: '1',
-          stock: 10,
+          stock: 1,
         },
       ],
     });
-    expect(() => ordersController.invoice(order.id)).toThrow(
+    expect(() => ordersController.invoice(insufficient.id)).toThrow(
       'Insufficient stock for product 1',
     );
   });

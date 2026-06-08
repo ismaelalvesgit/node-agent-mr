@@ -10,6 +10,22 @@ import { randomUUID } from 'crypto';
 export class OrdersService {
   private readonly orders: Order[] = [];
 
+  updateStock(productId: string, stock: number) {
+    const ordersToUpdate = this.orders.filter((order) =>
+      order.items.some((item) => item.productId === productId),
+    );
+
+    for (const order of ordersToUpdate) {
+      for (const item of order.items) {
+        if (item.productId === productId) {
+          item.stock = stock;
+        }
+      }
+    }
+
+    return ordersToUpdate;
+  }
+
   create(items: OrderItem[]): Order {
     const order: Order = {
       id: randomUUID(),
