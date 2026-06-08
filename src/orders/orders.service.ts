@@ -39,10 +39,6 @@ export class OrdersService {
       throw new BadRequestException('Canceled order cannot be invoiced');
     }
 
-    if (order.status === OrderStatus.INVOICED) {
-      throw new BadRequestException('Order already invoiced');
-    }
-
     if (order.items.length === 0) {
       throw new BadRequestException('Order must contain items');
     }
