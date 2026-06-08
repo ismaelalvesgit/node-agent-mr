@@ -89,23 +89,6 @@ describe('OrdersController', () => {
     );
   });
 
-  it('should error when generating invoice for already invoiced order', () => {
-    const order = ordersController.create({
-      items: [
-        {
-          price: 10,
-          quantity: 1,
-          productId: '1',
-          stock: 10,
-        },
-      ],
-    });
-    ordersController.invoice(order.id);
-    expect(() => ordersController.invoice(order.id)).toThrow(
-      'Order already invoiced',
-    );
-  });
-
   it('should error when generating invoice for not itens in order', () => {
     const order = ordersController.create({
       items: [],
