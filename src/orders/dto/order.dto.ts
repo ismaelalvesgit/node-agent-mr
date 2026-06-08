@@ -1,8 +1,9 @@
 import { IsArray, IsString, ValidateNested, IsNumber } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, OmitType } from '@nestjs/swagger';
+import { OrderStatus } from '../entities/order.entity';
 
-class CreateOrderItemDto {
+class OrderItemDto {
   @IsString()
   @ApiProperty({ description: 'Product ID' })
   productId: string;
@@ -20,14 +21,26 @@ class CreateOrderItemDto {
   price: number;
 }
 
-export class CreateOrderDto {
+export class OrderDto {
+  @ApiProperty({ description: 'Order ID' })
+  @IsString()
+  id: string;
+
+  @ApiProperty({ description: 'Order Status' })
+  @IsString()
+  status: OrderStatus;
+
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => CreateOrderItemDto)
+  @Type(() => OrderItemDto)
   @ApiProperty({
     description: 'Order Items',
-    type: () => [CreateOrderItemDto],
-    isArray: true,
+    type: () => [OrderItemDto],
   })
-  items: CreateOrderItemDto[];
+  items: OrderItemDto[];
 }
+
+export class CreateOrderDto extends OmitType(OrderDto, [
+  'id',
+  'status',
+] as const) {}

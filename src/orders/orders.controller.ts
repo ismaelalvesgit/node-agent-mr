@@ -1,8 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { OrdersService } from './orders.service';
-import { CreateOrderDto } from './dto/create-order.dto';
+import { CreateOrderDto, OrderDto } from './dto/order.dto';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Order } from './entities/order.entity';
 
 @Controller('orders')
 @ApiTags('Orders')
@@ -24,7 +23,7 @@ export class OrdersController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Find order by ID' })
-  @ApiOkResponse({ type: Order })
+  @ApiOkResponse({ type: OrderDto })
   findOne(
     @Param('id')
     id: string,
@@ -34,7 +33,7 @@ export class OrdersController {
 
   @Patch(':id/invoice')
   @ApiOperation({ summary: 'Invoice order' })
-  @ApiOkResponse({ type: Order })
+  @ApiOkResponse({ type: OrderDto })
   invoice(
     @Param('id')
     id: string,
@@ -44,7 +43,7 @@ export class OrdersController {
 
   @Patch(':id/cancel')
   @ApiOperation({ summary: 'Cancel order' })
-  @ApiOkResponse({ type: Order })
+  @ApiOkResponse({ type: OrderDto })
   cancel(
     @Param('id')
     id: string,
