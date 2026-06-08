@@ -1,0 +1,63 @@
+name: PR Insights Agent
+
+on:
+  pull_request:
+    types:
+    - opened
+    - synchronize
+    - reopened
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - name: Install Dependencies
+      run: npm ci
+
+    - name: Install RepoMix
+      run: npm install -g repomix
+
+    - name: Verify RepoMix
+      run: npx repomix --version
+
+    - name: Create Artifacts Directory
+      run: mkdir -p .artifacts
+
+    - name: Execute PR Insights Agent
+      env:
+        OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        REPOSITORY_OWNER: ${{ github.repository_owner }}
+        REPOSITORY_NAME: ${{ github.event.repository.name }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        PR_TITLE: ${{ github.event.pull_request.title }}
+        PR_DESCRIPTION: ${{ github.event.pull_request.body }}
+        SOURCE_BRANCH: ${{ github.head_ref }}
+        TARGET_BRANCH: ${{ github.base_ref }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        
+      run: |
+        npx ts-node scripts/index.ts
+
+    - name: Upload Artifacts
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: pr-insights-artifacts
+        path: .artifacts

@@ -4,7 +4,7 @@ import { ReviewContext } from '../types/review';
 export class PromptBuilder {
   build(context: ReviewContext): string {
     let template = fs.readFileSync(
-      'scripts/templates/prompt.md',
+      'scripts/templates/prompt.toml',
       'utf8',
     );
 
